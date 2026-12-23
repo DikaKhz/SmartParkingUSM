@@ -1,0 +1,51 @@
+{
+  "node_id": "laptop01",
+  "zone": "PARKIRAN_MOTOR",
+  "reference_image": "foto_acuan.png",
+  "frame_size": {
+    "width": 1600,
+    "height": 1200
+  },
+  "source_photo": "Foto_Parkiran_IMG1645.jpg",
+  "reference_sha256": "d01733b6c1fc34a9fc61e6b9e0dd334186a95e11094bcd5fc928ffb863049d12",
+  "calibration_method": "manual_from_visible_floor_markings",
+  "coverage_note": "Dua petak dengan batas utuh di sebelah kanan motor. Petak yang tertutup motor atau terpotong tepi foto tidak dimasukkan.",
+  "slots": {
+    "A1": [
+      [
+        619,
+        667
+      ],
+      [
+        870,
+        664
+      ],
+      [
+        944,
+        905
+      ],
+      [
+        546,
+        915
+      ]
+    ],
+    "A2": [
+      [
+        882,
+        664
+      ],
+      [
+        1160,
+        659
+      ],
+      [
+        1347,
+        902
+      ],
+      [
+        968,
+        905
+      ]
+    ]
+  }
+}

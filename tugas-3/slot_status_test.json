@@ -1,0 +1,8 @@
+{
+  "protocol": "offline, compare predicted status for each annotated test slot, IoU >= 0.5, conf >= 0.25; unmatched counts as incorrect; no temporal debounce",
+  "images": 23,
+  "annotated_slots": 132,
+  "correct": 115,
+  "unknown": 17,
+  "accuracy_percent": 87.12121212121212
+}
