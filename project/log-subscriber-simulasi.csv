@@ -1,0 +1,5 @@
+received_ms,topic,qos,run,seq,observed_ms,timestamp,empty,occupied,total,source,inference_ms
+1798042877216,"usm/parking/kelompok5/laptop01/status",1,"485ef05e-ba77-4000-828e-0be1afe018d3",1,1798042877202,"2026-12-23T16:21:17.202Z",3,0,3,"video",44
+1798042881252,"usm/parking/kelompok5/laptop01/status",1,"485ef05e-ba77-4000-828e-0be1afe018d3",2,1798042881248,"2026-12-23T16:21:21.248Z",2,1,3,"video",44
+1798042882196,"usm/parking/kelompok5/laptop01/status",1,"485ef05e-ba77-4000-828e-0be1afe018d3",2,1798042881248,"2026-12-23T16:21:21.248Z",2,1,3,"video",44
+1798042882914,"usm/parking/kelompok5/laptop01/status",1,"485ef05e-ba77-4000-828e-0be1afe018d3",3,1798042882118,"2026-12-23T16:21:22.118Z",1,2,3,"video",44

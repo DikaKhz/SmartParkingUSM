@@ -1,0 +1,16 @@
+{
+  "protocol": "Local simulated counts, actual broker and HTTP dashboard in two headless Chromium viewports. No field frames or Wi-Fi interruption.",
+  "mobile_viewport": 360,
+  "observations": [
+    {
+      "test": "HTTP submission to desktop and 360px browser update",
+      "elapsed_ms": 233
+    },
+    {
+      "test": "local MQTT sockets disconnected; accepted update received via subscriber",
+      "elapsed_ms": 871,
+      "browser_elapsed_ms": 1097
+    }
+  ],
+  "messages": 4
+}
