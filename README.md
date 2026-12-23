@@ -42,4 +42,3 @@ Program Studi S1 Teknik Informatika, FTIK, Universitas Semarang.
 ## Privasi dan atribusi
 
 Dataset mentah, rekaman lapangan, dan kredensial koneksi disimpan pada penyimpanan terbatas. Paket ini memuat kode proyek dan bobot final. Pustaka pihak ketiga tercantum pada requirements.txt, package.json, dan package-lock.json. ChatGPT dan Codex membantu pengembangan, audit, serta penyusunan dokumentasi. Hasil diverifikasi melalui notebook, uji integrasi lokal, serta demo kelompok tanggal 17 Desember 2026.
-

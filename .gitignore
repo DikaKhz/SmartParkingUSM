@@ -1,0 +1,21 @@
+# Environment and local caches
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+model_cache/
+smartparking.log
+.env
+.env.*
+# Private datasets and recordings
+dataset*/
+Dataset*/
+images/
+labels/
+*.zip
+*.mp4
+*.MOV
+*.HEIC
+*.heic
+*.csv

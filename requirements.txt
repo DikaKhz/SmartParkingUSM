@@ -1,0 +1,5 @@
+Flask>=3.0,<4
+opencv-python>=4.10,<5
+ultralytics==8.4.213
+onnx>=1.16,<2
+onnxruntime>=1.18,<2

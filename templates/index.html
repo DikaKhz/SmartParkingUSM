@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Monitor Parkir | SmartParking USM</title>
+  <script>
+    try {
+      const theme = localStorage.getItem("parking-theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.3">
+  <link rel="stylesheet" href="{{ url_for('static', filename='glass.css') }}?v=6">
+  {% if not receiver %}
+  <script defer src="{{ url_for('static', filename='stabilize.js') }}?v=3.3"></script>
+  <script defer src="{{ url_for('static', filename='mqtt-status.js') }}?v=5"></script>
+  <script defer src="{{ url_for('static', filename='app.js') }}?v=mqtt4"></script>
+  {% endif %}
+  <script defer src="{{ url_for('static', filename='live-monitor.js') }}?v=6"></script>
+  <script defer src="{{ url_for('static', filename='glass-motion.js') }}?v=3.3"></script>
+</head>
+<body data-sample="false" data-receiver="{{ 'true' if receiver else 'false' }}">
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.3A8.7 8.7 0 0 1 9.7 3.6a8.9 8.9 0 1 0 10.7 10.7Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.3 4v16m5.5-16v16"/></symbol>
+    <symbol id="i-empty" viewBox="0 0 24 24"><path d="M3.5 9V6a2 2 0 0 1 2-2H9m6 0h3.5a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2H15m-6 0H5.5a2 2 0 0 1-2-2v-3"/></symbol>
+    <symbol id="i-occupied" viewBox="0 0 24 24"><path d="m3.2 10.5 2-5a2 2 0 0 1 1.9-1.3h9.8a2 2 0 0 1 1.9 1.3l2 5M3.6 17.4v1.8a1.3 1.3 0 0 0 2.6 0v-1.8m11.6 0v1.8a1.3 1.3 0 0 0 2.6 0v-1.8"/><rect x="2.4" y="10.1" width="19.2" height="7.3" rx="1.8"/><path d="M6.3 13.7h.1m11.1 0h.1"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h13m4 0h3M2 19h4m4 0h12"/><circle cx="10" cy="5" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="19" r="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  </svg>
+  <div class="glass-shell">
+    <span class="rivets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <span class="brand-icon">
+            <img src="{{ url_for('static', filename='logo-usm.png') }}"
+                 alt="Logo Universitas Semarang">
+        </span>
+        <span>SmartParking <strong>USM</strong></span>
+      </div>
+      <button class="theme-button" id="theme" role="switch" aria-checked="false" type="button" aria-label="Mode gelap" title="Aktifkan mode gelap">
+        <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <span class="theme-thumb" aria-hidden="true"></span>
+        <span class="visually-hidden" id="theme-label">Mode gelap</span>
+      </button>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="head">
+      <div>
+        <h1>Monitor parkir</h1>
+      </div>
+      <span id="status" class="status-badge" data-phase="idle" role="status"><span class="status-dot"></span><span id="status-text">Kamera berhenti</span></span>
+    </div>
+    <section class="stats" aria-label="Jumlah petak pada hasil deteksi terbaru">
+      <article class="stat stat-total">
+        <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
+        <div><h2>Petak terdeteksi</h2><strong id="total">—</strong></div>
+        <span class="glass-flow" aria-hidden="true"></span>
+        <button class="stat-touch" type="button" aria-label="Info petak terdeteksi" aria-expanded="false" aria-controls="info-total"></button>
+        <p class="stat-info" id="info-total" hidden>Jumlah petak kosong dan terisi pada cuplikan terakhir.</p>
+      </article>
+      <article class="stat stat-empty">
+        <span class="stat-icon empty"><svg class="icon" aria-hidden="true"><use href="#i-empty"/></svg></span>
+        <div><h2>Petak kosong</h2><strong id="empty">—</strong></div>
+        <span class="glass-flow" aria-hidden="true"></span>
+        <button class="stat-touch" type="button" aria-label="Info petak kosong" aria-expanded="false" aria-controls="info-empty"></button>
+        <p class="stat-info" id="info-empty" hidden>Petak yang dikenali kosong pada cuplikan terakhir.</p>
+      </article>
+      <article class="stat stat-occupied">
+        <span class="stat-icon occupied"><svg class="icon" aria-hidden="true"><use href="#i-occupied"/></svg></span>
+        <div><h2>Petak terisi</h2><strong id="occupied">—</strong></div>
+        <span class="glass-flow" aria-hidden="true"></span>
+        <button class="stat-touch" type="button" aria-label="Info petak terisi" aria-expanded="false" aria-controls="info-occupied"></button>
+        <p class="stat-info" id="info-occupied" hidden>Petak yang dikenali terisi kendaraan pada cuplikan terakhir.</p>
+      </article>
+    </section>
+    <div class="workspace">
+      <section class="panel feeds-panel" aria-labelledby="feeds-title">
+        <div class="panel-heading">
+          <h2 id="feeds-title"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg>Pemantauan kamera</h2>
+          {% if receiver %}
+          <button id="toggle-preview" class="button secondary preview-toggle" type="button" aria-expanded="true" aria-controls="webcam-feed">Sembunyikan kamera</button>
+          {% else %}
+          <details class="diagnostics">
+            <summary aria-label="Detail pemantauan" title="Detail pemantauan"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></summary>
+            <div class="diagnostics-content">
+              <span class="key"><i></i>Kosong <i></i>Terisi</span>
+              <span id="captured">Belum ada hasil</span>
+              <span id="detect-fps">— deteksi/dtk</span>
+              <span>Pemrosesan <strong id="backend">—</strong></span>
+              <span>Resolusi sumber <strong id="source-resolution">—</strong></span>
+              <span id="capture-breakdown">—</span>
+            </div>
+          </details>
+          {% endif %}
+        </div>
+        <div class="feed-grid{{ ' single-feed' if receiver else '' }}">
+          <figure{% if receiver %} id="webcam-feed"{% endif %}>
+            <figcaption><span id="preview-label">Webcam langsung</span><small id="preview-fps">— FPS</small></figcaption>
+            <div class="viewer">
+              <div class="sample"><img src="{{ url_for('static', filename='contoh-parkir.jpg') }}" alt="Pratinjau kosong" width="640" height="360"><span class="sample-tag">Foto contoh</span></div>
+              <canvas id="raw-frame" hidden aria-label="Kamera langsung"></canvas>
+              <video id="preview" autoplay muted playsinline aria-label="Video langsung dari webcam" hidden></video>
+              <div id="preview-placeholder" class="placeholder"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg><span id="preview-message">Webcam belum aktif</span></div>
+            </div>
+          </figure>
+          {% if not receiver %}
+          <figure>
+            <figcaption><span>Hasil deteksi</span></figcaption>
+            <div class="viewer">
+              <div class="sample"><img src="{{ url_for('static', filename='contoh-parkir.jpg') }}" alt="Pratinjau kosong" width="640" height="360">
+                <svg viewBox="0 0 640 360" class="sample-boxes" aria-hidden="true"><g class="vacant"><rect x="15.21" y="193.12" width="112.92" height="50.47"/><rect x="0" y="192.60" width="79.11" height="47.48"/></g><g class="taken"><rect x="184.56" y="186.36" width="102.28" height="82.62"/><rect x="273.12" y="198.52" width="79.41" height="80.73"/><rect x="348.93" y="198.77" width="69.80" height="84.36"/><rect x="115.34" y="187.26" width="97.48" height="81.54"/><rect x="352.57" y="202.44" width="60.18" height="56.24"/></g></svg>
+                <span class="sample-tag">Hasil contoh</span></div>
+              <canvas id="result" width="640" height="480" role="img" aria-label="Cuplikan webcam yang diperiksa beserta kotak deteksi" hidden></canvas>
+              <div id="result-placeholder" class="placeholder"><svg class="icon" aria-hidden="true"><use href="#i-focus"/></svg><span id="result-message">Menunggu cuplikan</span></div>
+            </div>
+          </figure>
+          {% endif %}
+        </div>
+        {% if not receiver %}
+        <div class="panel-footer">
+          <dl class="latencies"><div><dt>Inferensi</dt><dd id="inference-latency">—</dd></div><div><dt>Jeda hasil</dt><dd id="end-to-end">—</dd></div></dl>
+        </div>
+        {% endif %}
+      </section>
+      {% if receiver %}
+      <aside class="panel settings connection-panel" aria-labelledby="connection-title">
+        <div class="panel-heading"><h2 id="connection-title"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Detail koneksi</h2></div>
+        <dl class="connection-details">
+          <div><dt>Status koneksi</dt><dd id="broker-status">Menunggu</dd></div>
+          <div><dt>Sumber</dt><dd id="connection-source">—</dd></div>
+          <div><dt>Nomor pesan</dt><dd id="connection-sequence">—</dd></div>
+          <div><dt>Waktu pembaruan</dt><dd id="connection-time">—</dd></div>
+          <div><dt>Topik MQTT</dt><dd id="connection-topic">—</dd></div>
+          <div><dt>Inferensi</dt><dd id="inference-latency">—</dd></div>
+        </dl>
+      </aside>
+      {% else %}
+      <aside class="panel settings" aria-labelledby="settings-title">
+        <div class="panel-heading"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><h2 id="settings-title">Pengaturan</h2></div>
+        <div class="settings-body">
+          <label for="camera">Kamera</label>
+          <div class="select-wrap"><select id="camera"><option value="usb:0">Kamera 1</option><option value="local-file">Video lokal</option></select></div>
+          <div id="file-picker" class="file-picker" hidden>
+            <label for="video-file">File video</label>
+            <input id="video-file" type="file" accept="video/*">
+          </div>
+          <label for="size">Ukuran deteksi</label>
+          <div class="select-wrap"><select id="size">
+            <option value="320">320 px</option>
+            <option value="416" selected>416 px</option>
+            <option value="480">480 px</option>
+            <option value="640">640 px</option>
+          </select></div>
+          <label for="confidence">Ambang deteksi</label>
+          <div class="range-row">
+            <input id="confidence" type="range" min="0.05" max="0.95" step="0.05" value="0.25">
+            <output id="confidence-value" for="confidence">0,25</output>
+          </div>
+          <label><input type="checkbox" id="share-preview"> Bagikan cuplikan ke Monitor Parkir</label>
+          <div class="actions">
+            <button id="start" class="button primary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span id="start-label">Mulai kamera</span></button>
+            <button id="stop" class="button secondary" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span id="stop-label">Hentikan kamera</span></button>
+          </div>
+          <p id="message" class="message" role="status" hidden></p>
+        </div>
+      </aside>
+      {% endif %}
+    </div>
+  </main>
+  </div>
+</body>
+</html>

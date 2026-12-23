@@ -1,0 +1,17 @@
+images/
+labels/
+dataset*/
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.HEIC
+*.mp4
+*.mov
+*.pt
+*.onnx
+metadata.csv
+__pycache__/
+.venv/
+.env
+
